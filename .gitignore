@@ -1,0 +1,19 @@
+# Environnement virtuel
+venv/
+env/
+.env
+
+# Dossier de données générées (ChromaDB, JSON extraits)
+backend/data/
+
+# Fichiers système Mac
+.DS_Store
+
+# Fichiers Python compilés
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Fichiers de log
+*.log

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Chatbot juridique intelligent pour le Code de la Famille du Sénégal - Système RAG">
+    <title>Chatbot Juridique – Code de la Famille du Sénégal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">⚖️</span>
+                    <div>
+                        <h1>Droit Famille</h1>
+                        <p class="subtitle">Code de la Famille – Sénégal</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <button class="btn-new-chat" id="btn-new-chat" onclick="resetConversation()">
+                    <span>＋</span> Nouvelle conversation
+                </button>
+
+                <div class="sidebar-section">
+                    <h3>Exemples de questions</h3>
+                    <div class="examples">
+                        <button class="example-btn" onclick="poserQuestion(this.textContent)">
+                            Quelles sont les conditions d'âge pour se marier ?
+                        </button>
+                        <button class="example-btn" onclick="poserQuestion(this.textContent)">
+                            Comment se passe une adoption au Sénégal ?
+                        </button>
+                        <button class="example-btn" onclick="poserQuestion(this.textContent)">
+                            Quels sont les droits de l'enfant légitime ?
+                        </button>
+                        <button class="example-btn" onclick="poserQuestion(this.textContent)">
+                            Comment se fait le divorce par consentement mutuel ?
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Statistiques</h3>
+                    <div class="stats" id="stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="stat-chunks">—</span>
+                            <span class="stat-label">Chunks indexés</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="stat-llm">—</span>
+                            <span class="stat-label">Provider LLM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <p>Projet RAG – ISI 2025–2026</p>
+                <p class="credit">M. Assane BA</p>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="main-area">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <button class="btn-menu" id="btn-menu" onclick="toggleSidebar()">☰</button>
+                <h2>Assistant Juridique</h2>
+                <div class="topbar-actions">
+                    <button class="btn-icon" id="btn-pdf" onclick="togglePdfViewer()" title="Voir le PDF">📄</button>
+                    <button class="btn-icon" id="btn-ingest" onclick="lancerIngestion()" title="Indexer le PDF">🔄</button>
+                </div>
+            </header>
+
+            <!-- Chat + PDF Viewer Split -->
+            <div class="content-area" id="content-area">
+                <!-- Chat Messages -->
+                <div class="chat-container" id="chat-container">
+                    <div class="messages" id="messages">
+                        <!-- Welcome Message -->
+                        <div class="message bot-message welcome-message">
+                            <div class="message-avatar">⚖️</div>
+                            <div class="message-content">
+                                <p><strong>Bienvenue !</strong> Je suis votre assistant juridique spécialisé dans le Code de la Famille du Sénégal.</p>
+                                <p>Posez-moi une question en français et je retrouverai les articles pertinents avec leurs sources exactes.</p>
+                                <div class="welcome-tips">
+                                    <p>💡 <em>Cliquez sur une source pour ouvrir le PDF à la page exacte de l'article.</em></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="input-area">
+                        <div class="input-wrapper">
+                            <textarea 
+                                id="question-input" 
+                                placeholder="Posez votre question sur le Code de la Famille..." 
+                                rows="1"
+                                onkeydown="handleKeyDown(event)"
+                                oninput="autoResize(this)"
+                            ></textarea>
+                            <button class="btn-send" id="btn-send" onclick="envoyerQuestion()">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 2L11 13"></path>
+                                    <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="input-hint">Appuyez sur Entrée pour envoyer • Shift+Entrée pour un saut de ligne</p>
+                    </div>
+                </div>
+
+                <!-- PDF Viewer Panel -->
+                <div class="pdf-panel" id="pdf-panel">
+                    <div class="pdf-header">
+                        <h3>📄 Code de la Famille</h3>
+                        <button class="btn-close-pdf" onclick="togglePdfViewer()">✕</button>
+                    </div>
+                    <iframe id="pdf-viewer" src="" title="Visionneuse PDF"></iframe>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p id="loading-text">Indexation en cours...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
