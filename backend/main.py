@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from contextlib import asynccontextmanager
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -25,7 +26,12 @@ from services.reponse import ReponseService
 BASE_DIR = Path(__file__).parent
 DATA_DIR = BASE_DIR / "data"
 PDF_PATH = BASE_DIR.parent / "CODE-DE-LA-FAMILLE.pdf"
+FRONTEND_DIR = BASE_DIR.parent / "frontend"
 CHROMA_DIR = str(DATA_DIR / "chroma_db")
+ARTICLES_JSON = DATA_DIR / "articles_extraits.json"
+
+# Charge .env à la racine du projet (parent de backend/) si présent.
+load_dotenv(BASE_DIR.parent / ".env")
 
 # Services globaux (initialisés au démarrage)
 vectorisation_svc = None
@@ -105,11 +111,6 @@ class ChatResponse(BaseModel):
 
 
 # --- Endpoints ---
-
-@app.get("/")
-async def root():
-    return {"message": "RAG Chatbot Juridique – Code de la Famille du Sénégal", "status": "ok"}
-
 
 @app.post("/api/extract")
 async def extraire():
@@ -257,3 +258,29 @@ async def stats():
         "pdf_present": PDF_PATH.exists(),
         "llm_provider": reponse_svc.provider if reponse_svc else "N/A",
     }
+
+
+@app.get("/api/articles/{id_article}")
+async def article_complet(id_article: str):
+    """Retourne le texte complet d'un article avec ses métadonnées hiérarchiques.
+    Utilisé par le frontend pour afficher l'article cité avant d'ouvrir le PDF."""
+    if not ARTICLES_JSON.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="Articles non extraits. Exécutez POST /api/ingest d'abord.",
+        )
+    with open(ARTICLES_JSON, "r", encoding="utf-8") as f:
+        articles = json.load(f)
+    for art in articles:
+        if str(art.get("id_article")) == str(id_article):
+            return art
+    raise HTTPException(status_code=404, detail=f"Article {id_article} introuvable.")
+
+
+# --- Frontend (SPA statique) ---
+# Sert frontend/index.html sur "/" et tous les assets (app.js, index.css).
+# Ce mount DOIT rester en dernier — il intercepte toutes les routes non-API.
+# Avantage : pas besoin d'ouvrir index.html en file:// (qui pose des soucis
+# de CORS/fetch sur certains navigateurs).
+if FRONTEND_DIR.exists():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

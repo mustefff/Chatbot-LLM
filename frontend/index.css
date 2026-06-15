@@ -502,6 +502,145 @@ html, body {
     color: var(--green);
 }
 
+/* --- Carte source expandable --- */
+.source-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    overflow: hidden;
+    transition: border-color var(--transition-fast);
+}
+
+.source-card.expanded {
+    border-color: rgba(108, 99, 255, 0.4);
+}
+
+.source-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    background: transparent;
+    border: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background var(--transition-fast);
+}
+
+.source-card-header:hover {
+    background: var(--accent-soft);
+}
+
+.source-chevron {
+    color: var(--text-muted);
+    font-size: 12px;
+    transition: transform var(--transition-fast);
+    min-width: 12px;
+}
+
+.source-card.expanded .source-chevron {
+    transform: rotate(90deg);
+    color: var(--accent);
+}
+
+.source-card-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height var(--transition-slow), padding var(--transition-fast);
+    padding: 0 14px;
+}
+
+.source-card.expanded .source-card-body {
+    max-height: 600px;
+    overflow-y: auto;
+    padding: 12px 14px 14px;
+    border-top: 1px solid var(--border);
+}
+
+.source-loading,
+.source-error {
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 4px 0;
+}
+
+.source-error {
+    color: var(--red);
+}
+
+/* --- Article complet déployé --- */
+.article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.article-meta-item {
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    letter-spacing: 0.02em;
+}
+
+.article-text {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent);
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+.article-text mark {
+    background: var(--amber-soft);
+    color: var(--amber);
+    padding: 1px 3px;
+    border-radius: 3px;
+    font-weight: 500;
+}
+
+.article-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.article-page-info {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.btn-open-pdf {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-open-pdf:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
 /* --- Input Area --- */
 .input-area {
     padding: 16px 24px 20px;

@@ -35,8 +35,10 @@ class ReponseService:
         """
         Providers supportés :
         - "openai" : GPT-4 via API OpenAI
+        - "groq"   : Llama/Mixtral via API Groq
         - "gemini" : Google Gemini via API
-        - "local"  : Mode sans LLM externe (retourne les articles formatés)
+        - "ollama" : LLM local via Ollama (http://localhost:11434), pas de clé requise
+        - "local"  : Pas de LLM, retourne les articles formatés
         """
         self.provider = provider
         self.api_key = api_key or os.environ.get("OPENAI_API_KEY") or os.environ.get("GEMINI_API_KEY") or os.environ.get("GROQ_API_KEY")
@@ -58,6 +60,17 @@ class ReponseService:
                     base_url="https://api.groq.com/openai/v1"
                 )
                 print("[Service 6] Groq configuré.")
+            except ImportError:
+                print("[Service 6] ⚠ openai non installé. Mode local activé.")
+                self.provider = "local"
+        elif provider == "ollama":
+            # Ollama expose une API compatible OpenAI sur http://localhost:11434/v1.
+            # La clé est ignorée par Ollama mais le SDK OpenAI exige une valeur non vide.
+            try:
+                from openai import OpenAI
+                base_url = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434/v1")
+                self.client = OpenAI(api_key="ollama", base_url=base_url)
+                print(f"[Service 6] Ollama configuré ({base_url}).")
             except ImportError:
                 print("[Service 6] ⚠ openai non installé. Mode local activé.")
                 self.provider = "local"
@@ -88,6 +101,8 @@ class ReponseService:
             reponse_texte = self._generer_openai(user_prompt)
         elif self.provider == "groq" and self.client:
             reponse_texte = self._generer_groq(user_prompt)
+        elif self.provider == "ollama" and self.client:
+            reponse_texte = self._generer_ollama(user_prompt)
         elif self.provider == "gemini" and self.client:
             reponse_texte = self._generer_gemini(user_prompt)
         else:
@@ -130,9 +145,34 @@ class ReponseService:
         return response.choices[0].message.content
 
     def _generer_groq(self, user_prompt: str) -> str:
-        """Génère via Groq (utilisant le SDK OpenAI)."""
+        """Génère via Groq (utilisant le SDK OpenAI).
+
+        Modèle configurable via la variable d'env GROQ_MODEL.
+        Défaut : llama-3.3-70b-versatile (qualité supérieure, gratuit).
+        Alternative rapide : llama-3.1-8b-instant.
+        Les anciens llama3-8b-8192 / llama3-70b-8192 ont été dépréciés par Groq fin 2024.
+        """
+        model = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
         response = self.client.chat.completions.create(
-            model="llama3-8b-8192", # Modèle Llama 3 ultra rapide dispo gratuitement sur Groq
+            model=model,
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=0.2,
+            max_tokens=1500,
+        )
+        return response.choices[0].message.content
+
+    def _generer_ollama(self, user_prompt: str) -> str:
+        """Génère via Ollama local (API compatible OpenAI sur localhost:11434).
+
+        Modèle configurable via OLLAMA_MODEL. Aucun défaut "sûr" — un modèle
+        Ollama doit être pull au préalable (`ollama pull <model>`).
+        """
+        model = os.environ.get("OLLAMA_MODEL", "qwen2.5-coder:7b")
+        response = self.client.chat.completions.create(
+            model=model,
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": user_prompt},
