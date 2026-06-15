@@ -1,4 +1,3 @@
-version: '3.8'
 
 services:
   backend:
@@ -11,11 +10,15 @@ services:
     volumes:
       # Map the local data folder so the ChromaDB vector database is persisted
       - ./backend/data:/app/backend/data
+    # Charge automatiquement les variables depuis .env à la racine du projet
+    # (LLM_PROVIDER, GROQ_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY).
+    env_file:
+      - .env
     environment:
-      # Provider par défaut. Change en "gemini" ou "groq" si tu mets une clé en dessous.
-      - LLM_PROVIDER=local
-      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - LLM_PROVIDER=${LLM_PROVIDER:-local}
       - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
     restart: unless-stopped
 
   frontend:
